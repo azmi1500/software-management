@@ -1,0 +1,677 @@
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- Correct drop order (reverse of creation)
+DROP TABLE IF EXISTS time_tracking;
+DROP TABLE IF EXISTS employee_activities;
+DROP TABLE IF EXISTS projects;
+DROP TABLE IF EXISTS customer_outlets;
+DROP TABLE IF EXISTS customer_companies;
+DROP TABLE IF EXISTS employees;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS password_resets;
+DROP TABLE IF EXISTS users;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- 1. Users table (base table)
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    first_name VARCHAR(50),
+    last_name VARCHAR(50),
+    mobile VARCHAR(15),
+    role ENUM('admin', 'ceo', 'manager', 'employee') DEFAULT 'employee',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_username (username),
+    INDEX idx_email (email)
+);
+
+-- 2. Customer Companies (before outlets)
+CREATE TABLE customer_companies (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    company_name VARCHAR(255) NOT NULL,
+    company_type VARCHAR(100),
+    contact_person VARCHAR(100),
+    contact_email VARCHAR(100),
+    contact_phone VARCHAR(20),
+    total_outlets INT DEFAULT 0,
+    status ENUM('Active', 'Inactive') DEFAULT 'Active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 3. Customer Outlets (after companies)
+CREATE TABLE customer_outlets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT,
+    outlet_name VARCHAR(255) NOT NULL,
+    address TEXT,
+    city VARCHAR(100),
+    country VARCHAR(100),
+    contact_person VARCHAR(100),
+    status ENUM('Running', 'Closed') DEFAULT 'Running',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES customer_companies(id) ON DELETE CASCADE,
+    INDEX idx_company (company_id)
+);
+
+-- 4. Employees table
+CREATE TABLE employees (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    mobile VARCHAR(15),
+    role VARCHAR(50),
+    branch VARCHAR(50),
+    outlet_id INT NULL,
+    company_id INT NULL,
+    status ENUM('online', 'offline') DEFAULT 'offline',
+    join_date DATETIME DEFAULT CURRENT_TIMESTAMP,
+    last_activity TIMESTAMP NULL,
+    current_project VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (outlet_id) REFERENCES customer_outlets(id) ON DELETE SET NULL,
+    FOREIGN KEY (company_id) REFERENCES customer_companies(id) ON DELETE SET NULL,
+    INDEX idx_branch (branch),
+    INDEX idx_status (status),
+    INDEX idx_outlet (outlet_id)
+);
+
+-- 5. Projects table (WITH company_id and outlet_id)
+CREATE TABLE projects (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    start_date DATE,
+    end_date DATE,
+    status ENUM('planning', 'in_progress', 'completed', 'on_hold') DEFAULT 'planning',
+    branch VARCHAR(50),
+    company_id INT NULL,
+    outlet_id INT NULL,
+    assigned_to INT NULL,
+    created_by INT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (assigned_to) REFERENCES employees(id) ON DELETE SET NULL,
+    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (company_id) REFERENCES customer_companies(id) ON DELETE SET NULL,
+    FOREIGN KEY (outlet_id) REFERENCES customer_outlets(id) ON DELETE SET NULL,
+    INDEX idx_status (status),
+    INDEX idx_branch (branch),
+    INDEX idx_company (company_id),
+    INDEX idx_outlet (outlet_id)
+);
+
+-- 6. Other tables
+CREATE TABLE time_tracking (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_id INT,
+    project_id INT NULL,
+    check_in TIMESTAMP NULL,
+    check_out TIMESTAMP NULL,
+    total_hours DECIMAL(5,2) DEFAULT 0,
+    date DATE,
+    notes TEXT,
+    FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE SET NULL,
+    INDEX idx_date (date),
+    INDEX idx_employee (employee_id)
+);
+
+CREATE TABLE password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL,
+    used TINYINT(1) DEFAULT 0,
+    INDEX idx_token (token),
+    INDEX idx_email (email)
+);
+
+CREATE TABLE employee_activities (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    employee_id INT,
+    activity_type VARCHAR(50),
+    message TEXT,
+    duration_hours DECIMAL(5,2) DEFAULT 0,
+    activity_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE,
+    INDEX idx_employee_date (employee_id, activity_date)
+);
+
+-- 7. Sample Data Insertion
+INSERT INTO users (username, email, password, first_name, last_name, mobile, role) VALUES 
+('ceo', 'ceo@company.com', '$2a$10$8K1p/a0dRL1//uO3.5Qw.0.0.0.0.0.0.0.0.0.0', 'CEO', 'Admin', '4919876543210', 'ceo'),
+('azmi', 'azmi@company.com', '$2a$12$jbqZ6BOPuq.unfWRVRQr0uX9BneCajbdLl49EJ5r5rS64BiesY256', 'Azmi', 'Developer', '4919876543211', 'employee'),
+('alice', 'alice@company.com', '$2a$10$t0E7f8g9h0i1j2k3l4m5n6o7p8q9r0s1t2u3v4w5x6y7z8A9B0C1D2E', 'Alice', 'Designer', '4919876543212', 'employee');
+
+-- Customer Companies
+INSERT INTO customer_companies (company_name, company_type, contact_person, total_outlets) VALUES 
+('Google', 'Technology', 'Sundar Pichai', 4),
+('UniproSg', 'Retail', 'Manager', 3),
+('Amazon', 'E-commerce', 'Andy Jassy', 2);
+
+-- Customer Outlets
+INSERT INTO customer_outlets (company_id, outlet_name, city, country, contact_person, status) VALUES
+(1, 'Google Mountain View HQ', 'Mountain View', 'USA', 'John CEO', 'Running'),
+(1, 'Google Bangalore Office', 'Bangalore', 'India', 'Raj Manager', 'Running'),
+(2, 'UniproSg Chennai Main', 'Chennai', 'India', 'Kumar Manager', 'Running'),
+(2, 'UniproSg Bangalore Branch', 'Bangalore', 'India', 'Arun Supervisor', 'Running'),
+(3, 'Amazon Seattle HQ', 'Seattle', 'USA', 'Jeff Head', 'Running');
+
+-- Employees with company and outlet assignment
+INSERT INTO employees (user_id, full_name, email, mobile, role, branch, outlet_id, company_id, status) VALUES
+(1, 'CEO User', 'ceo@company.com', '4919876543210', 'CEO', 'Head Office', 1, 1, 'online'),
+(2, 'Azmi Developer', 'azmi@company.com', '4919876543211', 'Developer', 'Chennai', 3, 2, 'online'),
+(3, 'Alice Designer', 'alice@company.com', '4919876543212', 'Designer', 'Bangalore', 2, 1, 'offline');
+
+-- Projects with company and outlet assignment
+INSERT INTO projects (title, description, start_date, end_date, status, branch, company_id, outlet_id, assigned_to, created_by) VALUES
+('Website Redesign', 'Company website redesign project', '2024-01-15', '2024-03-15', 'in_progress', 'Chennai', 2, 3, 2, 1),
+('Mobile App Development', 'New mobile application development', '2024-02-01', '2024-05-01', 'planning', 'Bangalore', 1, 2, 3, 1),
+('CRM System Implementation', 'Customer management system', '2024-03-01', '2024-06-01', 'in_progress', 'Chennai', 2, 3, 2, 1);
+
+-- 8. Verification Queries
+SELECT '✅ Database Setup Complete' as '';
+
+SELECT 'Companies:' as '';
+SELECT id, company_name, company_type, status FROM customer_companies;
+
+SELECT 'Outlets:' as '';
+SELECT co.id, cc.company_name, co.outlet_name, co.city, co.country 
+FROM customer_outlets co 
+LEFT JOIN customer_companies cc ON co.company_id = cc.id;
+
+SELECT 'Employees:' as '';
+SELECT e.id, e.full_name, e.role, e.branch, cc.company_name, co.outlet_name, e.status 
+FROM employees e 
+LEFT JOIN customer_companies cc ON e.company_id = cc.id 
+LEFT JOIN customer_outlets co ON e.outlet_id = co.id;
+
+SELECT 'Projects:' as '';
+SELECT p.id, p.title, p.status, cc.company_name, co.outlet_name, e.full_name as assigned_to 
+FROM projects p 
+LEFT JOIN customer_companies cc ON p.company_id = cc.id 
+LEFT JOIN customer_outlets co ON p.outlet_id = co.id 
+LEFT JOIN employees e ON p.assigned_to = e.id;
+
+USE employee_management;
+UPDATE users SET password = '$2a$10$8K1p/a0dRL1//uO3.5Qw.OeB5O0e5T5K5c5V5d5W5e5F5g5H5i5J5K' WHERE username = 'ceo';
+
+SELECT 
+    p.id,
+    p.title,
+    p.outlet_id,
+    p.company_id,
+    co.company_id as outlet_company_id,
+    co.outlet_name,
+    cc.company_name
+FROM projects p
+LEFT JOIN customer_outlets co ON p.outlet_id = co.id
+LEFT JOIN customer_companies cc ON co.company_id = cc.id
+WHERE p.company_id IS NULL;
+
+UPDATE projects p
+JOIN customer_outlets co ON p.outlet_id = co.id
+SET p.company_id = co.company_id
+WHERE p.company_id IS NULL;
+
+SELECT 
+    p.id,
+    p.title,
+    cc.company_name as customer_company,
+    co.outlet_name
+FROM projects p
+LEFT JOIN customer_companies cc ON p.company_id = cc.id
+LEFT JOIN customer_outlets co ON p.outlet_id = co.id;
+
+SELECT * FROM customer_outlets WHERE status = 'Running';
+SELECT id, company_name, total_outlets FROM customer_companies;
+
+SELECT 
+    co.id,
+    co.company_id,
+    co.outlet_name,
+    co.city,
+    co.country,
+    co.status,
+    cc.company_name
+FROM customer_outlets co
+LEFT JOIN customer_companies cc ON co.company_id = cc.id
+WHERE co.status = 'Running';
+
+SELECT * FROM customer_outlets 
+WHERE company_id = 2 AND status = 'Running'; 
+
+USE employee_management;
+UPDATE projects p JOIN customer_outlets co ON p.outlet_id = co.id SET p.company_id = co.company_id WHERE p.company_id IS NULL;
+SELECT * FROM projects ORDER BY id DESC LIMIT 1;
+SELECT * FROM projects ORDER BY id DESC LIMIT 1;
+SELECT id, title, company_id, outlet_id FROM projects ORDER BY id DESC LIMIT 5;
+
+SELECT 
+    p.id,
+    p.title, 
+    p.company_id,
+    p.outlet_id,
+    cc.company_name,
+    co.outlet_name
+FROM projects p
+LEFT JOIN customer_companies cc ON p.company_id = cc.id
+LEFT JOIN customer_outlets co ON p.outlet_id = co.id
+ORDER BY p.id DESC 
+LIMIT 5;
+
+
+SELECT id, title, outlet_id, company_id 
+FROM projects 
+WHERE company_id IS NULL 
+ORDER BY id DESC;
+
+-- Fix NULL company_id based on outlet_id
+UPDATE projects p
+JOIN customer_outlets co ON p.outlet_id = co.id
+SET p.company_id = co.company_id
+WHERE p.company_id IS NULL;
+
+-- Verify fix
+SELECT p.id, p.title, p.outlet_id, p.company_id, cc.company_name
+FROM projects p
+LEFT JOIN customer_companies cc ON p.company_id = cc.id
+ORDER BY p.id DESC 
+LIMIT 5;
+
+SELECT id, title, company_id, outlet_id, created_at 
+FROM projects 
+ORDER BY id DESC 
+LIMIT 5;
+DESCRIBE projects;
+SELECT id, company_name FROM customer_companies;
+SELECT id, title, company_id FROM projects ORDER BY id DESC LIMIT 1;
+
+USE employee_management;
+
+-- 1. Check what companies exist
+SELECT * FROM customer_companies;
+
+-- 2. Check what company IDs are available
+SELECT id, company_name FROM customer_companies;
+
+-- 3. If no companies, insert them
+INSERT INTO customer_companies (company_name, company_type, contact_person) VALUES 
+('Google', 'Technology', 'Sundar Pichai'),
+('UniproSg', 'Retail', 'Manager'),
+('Amazon', 'E-commerce', 'Andy Jassy');
+
+-- 4. Verify
+SELECT * FROM customer_companies;
+
+USE employee_management;
+
+-- Check the exact company and outlet you're using
+SELECT 
+    c.id as company_id, 
+    c.company_name,
+    o.id as outlet_id, 
+    o.outlet_name,
+    o.company_id as outlet_company_id
+FROM customer_companies c
+LEFT JOIN customer_outlets o ON c.id = o.company_id
+WHERE c.id = 2 AND o.id = 3;
+
+-- Check if outlet 3 belongs to company 2
+SELECT 
+    id, 
+    company_id, 
+    outlet_name 
+FROM customer_outlets 
+WHERE id = 3;
+
+-- Clear any test projects
+DELETE FROM projects WHERE title LIKE '%Test%';
+
+SELECT 
+    id, 
+    title, 
+    start_date, 
+    end_date,
+    DATEDIFF(end_date, start_date) as days_diff
+FROM projects 
+ORDER BY id DESC 
+LIMIT 5;
+
+SELECT 
+    id, 
+    title, 
+    start_date, 
+    end_date,
+    company_id,
+    outlet_id,
+    created_at
+FROM projects 
+ORDER BY id DESC 
+LIMIT 5;
+
+SELECT 
+    e.id,
+    e.full_name,
+    e.role,
+    e.status,
+    e.outlet_id,
+    co.outlet_name,
+    cc.company_name
+FROM employees e
+LEFT JOIN customer_outlets co ON e.outlet_id = co.id
+LEFT JOIN customer_companies cc ON e.company_id = cc.id
+WHERE e.status = 'online' OR e.status = 'offline';
+use employee_management;
+SELECT id, full_name, email, mobile, company_id, outlet_id 
+FROM employees 
+ORDER BY id DESC;
+
+SHOW CREATE TABLE employees;
+
+-- Check if columns allow NULL
+SELECT 
+    COLUMN_NAME, 
+    IS_NULLABLE, 
+    COLUMN_TYPE,
+    COLUMN_DEFAULT
+FROM INFORMATION_SCHEMA.COLUMNS 
+WHERE TABLE_NAME = 'employees' 
+AND TABLE_SCHEMA = 'employee_management'
+AND COLUMN_NAME IN ('mobile', 'company_id', 'outlet_id');
+
+SELECT 
+    id, full_name, email, mobile, company_id, outlet_id,
+    (SELECT company_name FROM customer_companies WHERE id = employees.company_id) as company_name,
+    (SELECT outlet_name FROM customer_outlets WHERE id = employees.outlet_id) as outlet_name
+FROM employees 
+ORDER BY id DESC 
+LIMIT 10;
+
+-- Check specific columns
+SELECT 
+    COLUMN_NAME, 
+    DATA_TYPE, 
+    IS_NULLABLE,
+    COLUMN_DEFAULT
+FROM INFORMATION_SCHEMA.COLUMNS 
+WHERE TABLE_NAME = 'employees' 
+AND TABLE_SCHEMA = 'employee_management'
+AND COLUMN_NAME IN ('mobile', 'company_id', 'outlet_id');
+
+SELECT 
+    COLUMN_NAME, 
+    DATA_TYPE, 
+    CHARACTER_MAXIMUM_LENGTH,
+    IS_NULLABLE,
+    COLUMN_DEFAULT,
+    COLUMN_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS 
+WHERE TABLE_NAME = 'employees' 
+AND TABLE_SCHEMA = 'employee_management'
+AND COLUMN_NAME = 'mobile';
+
+
+-- Drop and recreate table
+DROP TABLE IF EXISTS employees;
+
+CREATE TABLE employees (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    mobile VARCHAR(15) NOT NULL, -- CHANGED TO NOT NULL
+    role VARCHAR(50),
+    company_id INT NULL,
+    outlet_id INT NULL,
+    status ENUM('online', 'offline') DEFAULT 'offline',
+    last_activity TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (company_id) REFERENCES customer_companies(id) ON DELETE SET NULL,
+    FOREIGN KEY (outlet_id) REFERENCES customer_outlets(id) ON DELETE SET NULL,
+    INDEX idx_status (status),
+    INDEX idx_company (company_id),
+    INDEX idx_outlet (outlet_id)
+);
+
+
+-- Check the LATEST employee record
+SELECT 
+    id, 
+    full_name, 
+    email, 
+    mobile,
+    company_id,
+    outlet_id,
+    created_at
+FROM employees 
+ORDER BY id DESC 
+LIMIT 1;
+
+-- Check table structure
+DESCRIBE employees;
+
+-- Check specific columns
+SHOW COLUMNS FROM employees LIKE 'mobile';
+SHOW COLUMNS FROM employees LIKE 'company_id';
+SHOW COLUMNS FROM employees LIKE 'outlet_id';
+DESCRIBE employees;
+SET SQL_SAFE_UPDATES = 0;
+UPDATE customer_companies 
+SET total_outlets = (
+    SELECT COUNT(*) 
+    FROM customer_outlets 
+    WHERE company_id = customer_companies.id AND status = 'Running'
+);
+SET SQL_SAFE_UPDATES = 1;
+
+-- Add new columns to customer_outlets table
+ALTER TABLE customer_outlets 
+ADD COLUMN outlet_code VARCHAR(50) UNIQUE AFTER company_id,
+ADD COLUMN registration_no VARCHAR(100) AFTER outlet_name,
+ADD COLUMN csn_number VARCHAR(100) NULL AFTER registration_no,
+ADD COLUMN gst_number VARCHAR(100) AFTER csn_number,
+ADD COLUMN is_gst_registered TINYINT(1) DEFAULT 0 AFTER gst_number,
+ADD COLUMN has_both_services TINYINT(1) DEFAULT 0 AFTER is_gst_registered,
+ADD COLUMN has_payroll TINYINT(1) DEFAULT 0 AFTER has_both_services,
+ADD COLUMN outlet_type VARCHAR(50) NULL AFTER has_payroll,
+ADD COLUMN business_type VARCHAR(50) AFTER outlet_type,
+ADD COLUMN payroll_country VARCHAR(50) NULL AFTER business_type,
+ADD COLUMN office_start_time TIME NULL AFTER payroll_country,
+ADD COLUMN office_end_time TIME NULL AFTER office_start_time,
+ADD COLUMN working_hours VARCHAR(50) NULL AFTER office_end_time,
+ADD COLUMN paynow_no VARCHAR(50) NULL AFTER working_hours,
+ADD COLUMN address2 TEXT NULL AFTER address,
+ADD COLUMN address3 TEXT NULL AFTER address2,
+ADD COLUMN branch_type VARCHAR(50) AFTER address3,
+ADD COLUMN location VARCHAR(100) AFTER branch_type,
+ADD COLUMN state VARCHAR(100) AFTER location;
+
+-- Update customer_outlets table with contact fields
+ALTER TABLE customer_outlets 
+CHANGE COLUMN contact_person contact_people VARCHAR(100) NOT NULL,
+ADD COLUMN contact_number VARCHAR(20) AFTER contact_people,
+ADD COLUMN contact_mail VARCHAR(100) NULL AFTER contact_number;
+
+ALTER TABLE customer_outlets 
+CHANGE COLUMN contact_person contact_people VARCHAR(100) NOT NULL;
+
+CREATE TABLE customer_outlets_backup AS SELECT * FROM customer_outlets;
+
+DROP TABLE IF EXISTS customer_outlets;
+
+
+CREATE TABLE customer_outlets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    company_id INT,
+    outlet_code VARCHAR(50) UNIQUE,
+    outlet_name VARCHAR(255) NOT NULL,
+    registration_no VARCHAR(100),
+    csn_number VARCHAR(100) NULL,
+    gst_number VARCHAR(100),
+    is_gst_registered TINYINT(1) DEFAULT 0,
+    has_both_services TINYINT(1) DEFAULT 0,
+    has_payroll TINYINT(1) DEFAULT 0,
+    outlet_type VARCHAR(50) NULL,
+    business_type VARCHAR(50),
+    payroll_country VARCHAR(50) NULL,
+    office_start_time TIME NULL,
+    office_end_time TIME NULL,
+    working_hours VARCHAR(50) NULL,
+    paynow_no VARCHAR(50) NULL,
+    address TEXT,
+    address2 TEXT NULL,
+    address3 TEXT NULL,
+    city VARCHAR(100),
+    branch_type VARCHAR(50),
+    location VARCHAR(100),
+    state VARCHAR(100),
+    country VARCHAR(100),
+    contact_people VARCHAR(100) NOT NULL,  -- ✅ CORRECT NAME
+    contact_number VARCHAR(20),
+    contact_mail VARCHAR(100) NULL,
+    status ENUM('Running', 'Closed') DEFAULT 'Running',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (company_id) REFERENCES customer_companies(id) ON DELETE CASCADE,
+    INDEX idx_company (company_id)
+);
+DESCRIBE customer_outlets;
+SELECT * FROM customer_outlets ORDER BY id DESC LIMIT 5;
+
+SELECT 
+    id, outlet_name, 
+    paynow_qr, header_image, documents_pdf,
+    pdf_filename, pdf_size
+FROM customer_outlets 
+WHERE id = 6; 
+DESCRIBE customer_outlets;SELECT * FROM customer_outlets ORDER BY id DESC LIMIT 1;
+
+ALTER TABLE customer_outlets 
+ADD COLUMN paynow_qr VARCHAR(255),          -- PayNow QR Image path
+ADD COLUMN header_image VARCHAR(255),       -- Header Image path  
+ADD COLUMN documents_pdf VARCHAR(255),      -- Documents PDF path
+ADD COLUMN pdf_filename VARCHAR(255),       -- Original PDF filename
+ADD COLUMN pdf_size INT,                    -- File size in KB
+ADD COLUMN pdf_uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;
+
+SELECT * FROM customer_outlets WHERE id = 6;
+
+SELECT COLUMN_NAME 
+FROM INFORMATION_SCHEMA.COLUMNS 
+WHERE TABLE_NAME = 'customer_outlets' 
+AND TABLE_SCHEMA = 'employee_management'
+AND COLUMN_NAME IN ('paynow_qr', 'header_image', 'documents_pdf', 'pdf_filename', 'pdf_size');
+
+SELECT outlet_code, COUNT(*) as count 
+FROM customer_outlets 
+GROUP BY outlet_code 
+HAVING count > 1;
+
+SELECT id, outlet_code, outlet_name 
+FROM customer_outlets 
+ORDER BY id DESC 
+LIMIT 10;
+
+ALTER TABLE employees 
+ADD COLUMN login_access TINYINT(1) DEFAULT 1 COMMENT '1=Allowed, 0=Blocked';
+
+ALTER TABLE users 
+ADD COLUMN is_active TINYINT(1) DEFAULT 1 COMMENT '1=Active, 0=Inactive';
+
+DESCRIBE users;
+DESCRIBE employees;
+
+SHOW COLUMNS FROM users LIKE 'is_active';
+SHOW COLUMNS FROM employees LIKE 'login_access';
+
+ALTER TABLE users 
+ADD COLUMN status ENUM('active', 'blocked', 'suspended') DEFAULT 'active';
+ 
+ ALTER TABLE users 
+ADD COLUMN blocked_at TIMESTAMP NULL DEFAULT NULL;
+
+DESCRIBE users;
+
+SELECT id, username, status, blocked_at 
+FROM users 
+WHERE status IS NOT NULL;
+
+UPDATE users SET status = 'blocked', blocked_at = NOW() WHERE id = 35;
+
+SELECT id, username, status FROM users WHERE id = 11;
+
+USE employee_management;
+
+SHOW TABLES LIKE 'password_resets';
+
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMP NOT NULL,
+    used TINYINT(1) DEFAULT 0,
+    INDEX idx_token (token),
+    INDEX idx_email (email)
+);
+
+DESCRIBE password_resets;
+
+SELECT id, username, password FROM users WHERE username = 'takali';
+SELECT * FROM users ORDER BY id DESC LIMIT 1;
+SELECT * FROM employees ORDER BY id DESC LIMIT 1;
+
+SELECT * FROM password_resets ORDER BY created_at DESC LIMIT 5;
+SELECT id, username, email, role FROM users;
+SELECT id, username, email FROM users WHERE username = 'rasai';
+
+ALTER TABLE users 
+ADD COLUMN profile_photo VARCHAR(255) NULL AFTER email;
+ALTER TABLE employees 
+ADD COLUMN profile_photo VARCHAR(255) NULL AFTER email;
+
+
+ALTER TABLE employee_activities 
+ADD COLUMN user_id INT NOT NULL AFTER employee_id;
+
+ALTER TABLE employee_activities 
+ADD FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+ALTER TABLE employee_activities 
+ADD COLUMN status ENUM('online', 'offline') DEFAULT 'offline' AFTER duration_hours;
+
+ALTER TABLE employee_activities 
+ADD INDEX idx_user_date (user_id, activity_date);
+
+DESCRIBE employee_activities;
+SELECT * FROM employee_activities ORDER BY activity_date DESC LIMIT 5;
+ALTER TABLE employee_activities ADD COLUMN user_id INT NOT NULL AFTER employee_id;
+
+SELECT * FROM employee_activities ORDER BY id DESC LIMIT 5;
+SELECT * FROM employees WHERE user_id = 'pookie';
+SELECT * FROM employees ORDER BY id DESC LIMIT 5;
+SELECT id, username, first_name, last_name FROM users ORDER BY id DESC LIMIT 5;
+ALTER TABLE employees 
+ADD COLUMN user_id INT NULL AFTER id;
+SELECT employee_id, COUNT(*) as activity_count 
+FROM employee_activities 
+GROUP BY employee_id 
+ORDER BY activity_count DESC;
+
+SELECT 
+    ea.id,
+    ea.employee_id,
+    ea.message,
+    ea.activity_date,
+    e.full_name,
+    e.user_id
+FROM employee_activities ea
+LEFT JOIN employees e ON ea.employee_id = e.id
+ORDER BY ea.activity_date DESC 
+LIMIT 10;

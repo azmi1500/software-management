@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create CEO User</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        button { padding: 10px 20px; font-size: 16px; margin: 10px; }
+        #result { margin-top: 20px; padding: 10px; background: #f5f5f5; }
+    </style>
+</head>
+<body>
+    <h1>Create CEO User</h1>
+    <button onclick="createCEO()">🎯 Create CEO User Now</button>
+    <div id="result"></div>
+
+    <script>
+        async function createCEO() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Creating CEO user...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/guaranteed-ceo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div style="color: green; font-weight: bold;">
+                            ✅ ${result.message}
+                        </div>
+                        <div><strong>Username:</strong> ${result.credentials.username}</div>
+                        <div><strong>Password:</strong> ${result.credentials.password}</div>
+                        <div><a href="http://localhost:3000/signin" target="_blank">
+                            🚀 Click here to Login
+                        </a></div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div style="color: red;">❌ ${result.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div style="color: red;">❌ Error: ${error.message}</div>`;
+            }
+        }
+        
+        // Auto-create on page load
+        createCEO();
+    </script>
+</body>
+</html>

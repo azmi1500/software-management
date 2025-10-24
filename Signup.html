@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniproSg Pvt Ltd - SignUp Page</title>
+    <link rel="icon" type="image/x-icon" href="green logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --dark-green: #1B5E20;
+            --light-green: #4CAF50;
+            --yellow: #FFD700;
+            --dark-grey: #424242;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-green), var(--light-green));
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-image {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: contain;
+        }
+        
+        .company-name {
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .glass-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .form-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+            z-index: 1;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 3px;
+            background: var(--yellow);
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            position: relative;
+            z-index: 3;
+            transition: all 0.3s ease;
+        }
+        
+        .step.active {
+            background: var(--yellow);
+            color: var(--dark-green);
+        }
+        
+        .step-label {
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        
+        /* Form Steps */
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            color: white;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.3);
+        }
+        
+        .password-toggle {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--dark-grey);
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: var(--yellow);
+            color: var(--dark-green);
+        }
+        
+        .btn-secondary {
+            background: var(--dark-grey);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #FFC400;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary:hover {
+            background: #616161;
+            transform: translateY(-2px);
+        }
+        
+        .signin-link {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+        }
+        
+        .signin-link a {
+            color: var(--yellow);
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        /* Validation Styles */
+        .error-message {
+            color: #ff6b6b;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            color: #f8f8f8;
+            font-size: 14px;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        /* Alert Styles */
+        .alert-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+
+        .modern-alert {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            animation: slideUp 0.4s ease;
+        }
+
+        .alert-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success .alert-icon { color: #4CAF50; }
+        .alert-error .alert-icon { color: #f44336; }
+        .alert-warning .alert-icon { color: #ff9800; }
+        .alert-info .alert-icon { color: #2196F3; }
+
+        .alert-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .alert-message {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .alert-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .alert-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 100px;
+        }
+
+        .alert-btn-primary {
+            background: var(--light-green);
+            color: white;
+        }
+
+        .alert-btn-primary:hover {
+            background: var(--dark-green);
+            transform: translateY(-2px);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .glass-container {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            
+            .form-title {
+                font-size: 24px;
+            }
+            
+            .step-label {
+                font-size: 10px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <img src="logo.png" alt="UniproSg Logo" class="logo-image" onerror="this.style.display='none'">
+        <div class="logo-text" style="display: none;">US</div>
+        <div class="company-name">UniproSg Pvt Ltd</div>
+    </div>
+
+    <!-- Signup Form -->
+    <div class="glass-container">
+        <h2 class="form-title">Employee Registration</h2>
+        
+        <!-- Progress Steps -->
+        <div class="progress-steps">
+            <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+            <div class="step active" data-step="1">
+                1
+                <div class="step-label">Account</div>
+            </div>
+            <div class="step" data-step="2">
+                2
+                <div class="step-label">Employee Details</div>
+            </div>
+        </div>
+
+        <!-- Step 1: Account Details -->
+        <form id="signupForm">
+            <div class="form-step active" id="step1">
+                <div class="input-group">
+                    <label for="firstName">First Name *</label>
+                    <input type="text" id="firstName" name="firstName" required placeholder="Enter first name">
+                    <div class="error-message" id="firstNameError"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="lastName">Last Name *</label>
+                    <input type="text" id="lastName" name="lastName" required placeholder="Enter last name">
+                    <div class="error-message" id="lastNameError"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" name="username" required placeholder="Choose username">
+                    <div class="error-message" id="usernameError"></div>
+                </div>
+                
+                <div class="input-group password-toggle">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter password">
+                    <button type="button" class="toggle-password" data-target="password">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+                
+                <div class="input-group password-toggle">
+                    <label for="confirmPassword">Confirm Password *</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required placeholder="Confirm password">
+                    <button type="button" class="toggle-password" data-target="confirmPassword">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <div class="error-message" id="confirmPasswordError"></div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" id="nextBtn">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Employee Details -->
+            <div class="form-step" id="step2">
+                <div class="input-group">
+                    <label for="fullName">Full Name *</label>
+                    <input type="text" id="fullName" name="fullName" required placeholder="Full name will auto-fill">
+                    <div class="error-message" id="fullNameError"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="email">Email ID *</label>
+                    <input type="email" id="email" name="email" required placeholder="Enter email address">
+                    <div class="error-message" id="emailError"></div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="mobileNumber">Mobile Number *</label>
+                    <input type="tel" id="mobileNumber" name="mobileNumber" required placeholder="10-digit mobile number">
+                    <div class="error-message" id="mobileNumberError"></div>
+                </div>
+                
+                <!-- Company Selection -->
+                <div class="input-group">
+                    <label for="company">Company *</label>
+                    <select id="company" name="company" required onchange="loadOutlets()">
+                        <option value="">Select Company</option>
+                    </select>
+                    <div class="error-message" id="companyError"></div>
+                </div>
+                
+                <!-- Outlet Selection -->
+                <div class="input-group">
+                    <label for="outlet">Outlet *</label>
+                    <select id="outlet" name="outlet" required>
+                        <option value="">Select Outlet</option>
+                    </select>
+                    <div class="error-message" id="outletError"></div>
+                </div>
+
+                <div class="input-group">
+                    <label for="role">Role *</label>
+                    <select id="role" name="role" required>
+                        <option value="">Select Role</option>
+                        <option value="Software Engineer">Software Engineer</option>
+                        <option value="Team Lead">Team Lead</option>
+                        <option value="Project Manager">Project Manager</option>
+                        <option value="HR Manager">HR Manager</option>
+                        <option value="CEO">CEO</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Supervisor">Supervisor</option>
+                        <option value="Developer">Developer</option>
+                        <option value="Designer">Designer</option>
+                        <option value="QA Engineer">QA Engineer</option>
+                    </select>
+                    <div class="error-message" id="roleError"></div>
+                </div>
+                
+        
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" id="backBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submitBtn">
+                        <i class="fas fa-user-plus"></i> Register
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <div class="success-message" id="successMessage"></div>
+        
+        <div class="signin-link">
+            Already have an account? <a href="signin.html">Sign In</a>
+        </div>
+    </div>
+
+    <!-- Modern Alert System -->
+    <div class="alert-overlay" id="modernAlert">
+        <div class="modern-alert" id="alertBox">
+            <div class="alert-icon" id="alertIcon">✅</div>
+            <div class="alert-title" id="alertTitle">Success</div>
+            <div class="alert-message" id="alertMessage"></div>
+            <div class="alert-buttons">
+                <button class="alert-btn alert-btn-primary" id="alertConfirm">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GLOBAL VARIABLES ====================
+        const steps = document.querySelectorAll('.form-step');
+        const progressBar = document.getElementById('progressBar');
+        const stepIndicators = document.querySelectorAll('.step');
+        let currentStep = 1;
+
+        // ==================== MODERN ALERT SYSTEM ====================
+        function showModernAlert(message, type = 'success', title = null) {
+            return new Promise((resolve) => {
+                const overlay = document.getElementById('modernAlert');
+                const box = document.getElementById('alertBox');
+                const icon = document.getElementById('alertIcon');
+                const alertTitle = document.getElementById('alertTitle');
+                const alertMessage = document.getElementById('alertMessage');
+                const confirmBtn = document.getElementById('alertConfirm');
+
+                // Set type-based styling
+                box.className = 'modern-alert';
+                if (type) box.classList.add(`alert-${type}`);
+
+                // Set icons based on type
+                const icons = {
+                    success: '✅',
+                    error: '❌',
+                    warning: '⚠️',
+                    info: 'ℹ️'
+                };
+
+                // Set content
+                icon.textContent = icons[type] || '✅';
+                alertTitle.textContent = title || type.charAt(0).toUpperCase() + type.slice(1);
+                alertMessage.textContent = message;
+
+                // Show overlay
+                overlay.style.display = 'flex';
+
+                // Handle confirm button click
+                const handleConfirm = () => {
+                    overlay.style.display = 'none';
+                    confirmBtn.removeEventListener('click', handleConfirm);
+                    resolve(true);
+                };
+
+                confirmBtn.addEventListener('click', handleConfirm);
+
+                // Auto-close for success after 3 seconds
+                if (type === 'success') {
+                    setTimeout(handleConfirm, 3000);
+                }
+            });
+        }
+
+        // ==================== FORM NAVIGATION ====================
+        function showStep(stepNumber) {
+            steps.forEach(step => step.classList.remove('active'));
+            stepIndicators.forEach(indicator => indicator.classList.remove('active'));
+            
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+            document.querySelector(`.step[data-step="${stepNumber}"]`).classList.add('active');
+            
+            // Update progress bar
+            const progress = ((stepNumber - 1) / (steps.length - 1)) * 100;
+            progressBar.style.width = `${progress}%`;
+            
+            currentStep = stepNumber;
+        }
+
+        // ==================== PASSWORD TOGGLE ====================
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const passwordInput = document.getElementById(targetId);
+                const icon = this.querySelector('i');
+                
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    icon.className = 'fas fa-eye-slash';
+                } else {
+                    passwordInput.type = 'password';
+                    icon.className = 'fas fa-eye';
+                }
+            });
+        });
+
+        // ==================== VALIDATION FUNCTIONS ====================
+        function validateStep1() {
+            let isValid = true;
+            
+            // First Name validation
+            const firstName = document.getElementById('firstName').value.trim();
+            if (!firstName) {
+                showError('firstNameError', 'First name is required');
+                isValid = false;
+            } else if (firstName.length < 2) {
+                showError('firstNameError', 'First name must be at least 2 characters');
+                isValid = false;
+            } else {
+                hideError('firstNameError');
+            }
+            
+            // Last Name validation
+            const lastName = document.getElementById('lastName').value.trim();
+            if (!lastName) {
+                showError('lastNameError', 'Last name is required');
+                isValid = false;
+            } else if (lastName.length < 2) {
+                showError('lastNameError', 'Last name must be at least 2 characters');
+                isValid = false;
+            } else {
+                hideError('lastNameError');
+            }
+            
+            // Username validation
+            const username = document.getElementById('username').value.trim();
+            if (!username) {
+                showError('usernameError', 'Username is required');
+                isValid = false;
+            } else if (username.length < 3) {
+                showError('usernameError', 'Username must be at least 3 characters');
+                isValid = false;
+            } else {
+                hideError('usernameError');
+            }
+            
+            // Password validation
+            const password = document.getElementById('password').value;
+            if (!password) {
+                showError('passwordError', 'Password is required');
+                isValid = false;
+            } else if (password.length < 6) {
+                showError('passwordError', 'Password must be at least 6 characters');
+                isValid = false;
+            } else {
+                hideError('passwordError');
+            }
+            
+            // Confirm Password validation
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            if (!confirmPassword) {
+                showError('confirmPasswordError', 'Please confirm your password');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError('confirmPasswordError', 'Passwords do not match');
+                isValid = false;
+            } else {
+                hideError('confirmPasswordError');
+            }
+            
+            return isValid;
+        }
+
+      function validateStep2() {
+    let isValid = true;
+    
+    // Basic validation only
+    const fullName = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const mobileNumber = document.getElementById('mobileNumber').value.trim();
+    const company = document.getElementById('company').value;
+    const outlet = document.getElementById('outlet').value;
+    const role = document.getElementById('role').value;
+    
+    if (!fullName) {
+        showError('fullNameError', 'Full name is required');
+        isValid = false;
+    } else {
+        hideError('fullNameError');
+    }
+    
+    if (!email) {
+        showError('emailError', 'Email is required');
+        isValid = false;
+    } else {
+        hideError('emailError');
+    }
+    
+    if (!mobileNumber) {
+        showError('mobileNumberError', 'Mobile number is required');
+        isValid = false;
+    } else {
+        hideError('mobileNumberError');
+    }
+    
+    if (!company) {
+        showError('companyError', 'Please select a company');
+        isValid = false;
+    } else {
+        hideError('companyError');
+    }
+    
+    if (!outlet) {
+        showError('outletError', 'Please select an outlet');
+        isValid = false;
+    } else {
+        hideError('outletError');
+    }
+    
+    if (!role) {
+        showError('roleError', 'Please select a role');
+        isValid = false;
+    } else {
+        hideError('roleError');
+    }
+    
+    return isValid;
+}
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+        }
+
+        function hideError(elementId) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.style.display = 'none';
+        }
+
+        // ==================== COMPANY & OUTLET MANAGEMENT ====================
+        async function loadCompanies() {
+            try {
+                console.log('🔄 Loading companies...');
+                
+                // Try public API first
+                const response = await fetch('/api/public/companies');
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    if (result.success && result.companies) {
+                        const companySelect = document.getElementById('company');
+                        companySelect.innerHTML = '<option value="">Select Company</option>';
+                        
+                        result.companies.forEach(company => {
+                            const option = document.createElement('option');
+                            option.value = company.id;
+                            option.textContent = company.company_name;
+                            companySelect.appendChild(option);
+                        });
+                        
+                        console.log('✅ Companies loaded from API:', result.companies.length);
+                        return;
+                    }
+                }
+                
+                // Fallback to static data
+                loadStaticCompanies();
+                
+            } catch (error) {
+                console.error('❌ Error loading companies:', error);
+                loadStaticCompanies();
+            }
+        }
+
+        async function loadOutlets() {
+            const companyId = document.getElementById('company').value;
+            const outletSelect = document.getElementById('outlet');
+            
+            outletSelect.innerHTML = '<option value="">Select Outlet</option>';
+            outletSelect.disabled = true;
+            
+            if (!companyId) return;
+            
+            try {
+                console.log(`🔄 Loading outlets for company ${companyId}...`);
+                
+                const response = await fetch(`/api/public/companies/${companyId}/outlets`);
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    
+                    if (result.success && result.outlets) {
+                        result.outlets.forEach(outlet => {
+                            const option = document.createElement('option');
+                            option.value = outlet.id;
+                            option.textContent = `${outlet.outlet_name} - ${outlet.city}, ${outlet.country}`;
+                            outletSelect.appendChild(option);
+                        });
+                        
+                        outletSelect.disabled = false;
+                        console.log('✅ Outlets loaded from API:', result.outlets.length);
+                        return;
+                    }
+                }
+                
+                // Fallback to static data
+                loadStaticOutlets(companyId);
+                
+            } catch (error) {
+                console.error('❌ Error loading outlets:', error);
+                loadStaticOutlets(companyId);
+            }
+        }
+
+        function loadStaticCompanies() {
+            const companySelect = document.getElementById('company');
+            const staticCompanies = [
+                { id: 1, company_name: 'Google' },
+                { id: 2, company_name: 'Amazon' },
+                { id: 3, company_name: 'Microsoft' },
+                { id: 4, company_name: 'UniproSg' },
+                { id: 5, company_name: 'Infosys' },
+                { id: 6, company_name: 'TCS' }
+            ];
+            
+            staticCompanies.forEach(company => {
+                const option = document.createElement('option');
+                option.value = company.id;
+                option.textContent = company.company_name;
+                companySelect.appendChild(option);
+            });
+            
+            console.log('📋 Loaded static companies');
+        }
+
+        function loadStaticOutlets(companyId) {
+            const outletSelect = document.getElementById('outlet');
+            const outlets = {
+                1: [ // Google
+                    { id: 1, outlet_name: 'Google Bangalore', city: 'Bangalore' },
+                    { id: 2, outlet_name: 'Google Hyderabad', city: 'Hyderabad' },
+                    { id: 3, outlet_name: 'Google Chennai', city: 'Chennai' }
+                ],
+                2: [ // Amazon
+                    { id: 4, outlet_name: 'Amazon Mumbai', city: 'Mumbai' },
+                    { id: 5, outlet_name: 'Amazon Delhi', city: 'Delhi' }
+                ],
+                3: [ // Microsoft
+                    { id: 6, outlet_name: 'Microsoft Chennai', city: 'Chennai' }
+                ],
+                4: [ // UniproSg
+                    { id: 7, outlet_name: 'UniproSg Chennai HQ', city: 'Chennai' },
+                    { id: 8, outlet_name: 'UniproSg Bangalore', city: 'Bangalore' }
+                ]
+            };
+            
+            if (outlets[companyId]) {
+                outlets[companyId].forEach(outlet => {
+                    const option = document.createElement('option');
+                    option.value = outlet.id;
+                    option.textContent = `${outlet.outlet_name} - ${outlet.city}`;
+                    outletSelect.appendChild(option);
+                });
+                outletSelect.disabled = false;
+            } else {
+                outletSelect.innerHTML = '<option value="" disabled>No outlets available</option>';
+            }
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            console.log('🔄 Form submission started...');
+            
+            if (!validateStep2()) {
+                console.log('❌ Form validation failed');
+                await showModernAlert('Please fix all validation errors before submitting.', 'error', 'Validation Failed');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loading-spinner"></div> Registering...';
+            
+            try {
+                // Collect form data
+                const formData = {
+                    firstName: document.getElementById('firstName').value.trim(),
+                    lastName: document.getElementById('lastName').value.trim(),
+                    username: document.getElementById('username').value.trim(),
+                    password: document.getElementById('password').value,
+                    fullName: document.getElementById('fullName').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    mobileNumber: document.getElementById('mobileNumber').value.trim(),
+                    role: document.getElementById('role').value,
+                    companyId: document.getElementById('company').value, // 2 (ABC Pvt Ltd)
+                    outletId: document.getElementById('outlet').value    // 11 (ABC Chennai)
+                };
+
+                console.log('📤 Sending registration data...');
+
+                // API call
+                const response = await fetch('/api/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                console.log('📥 API Response status:', response.status);
+                
+                const result = await response.json();
+                console.log('📥 API Response data:', result);
+                
+                if (result.success) {
+                    console.log('✅ Registration successful');
+                    await showModernAlert(
+                        `Registration Successful!\n\nUser ID: ${result.userId}\nEmployee ID: ${result.employeeId}\n\nRedirecting to login...`, 
+                        'success', 
+                        '🎉 Welcome to UniproSg!'
+                    );
+                    
+                    // Reset form and redirect
+                    document.getElementById('signupForm').reset();
+                    showStep(1);
+                    
+                    setTimeout(() => {
+                        window.location.href = 'signin.html';
+                    }, 3000);
+                    
+                } else {
+                    throw new Error(result.message || 'Registration failed');
+                }
+                
+            } catch (error) {
+                console.error('❌ Registration error:', error);
+                
+                await showModernAlert(
+                    `Registration Failed: ${error.message}\n\nPlease try again or contact support.`,
+                    'error',
+                    'Registration Error'
+                );
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+
+        // ==================== EVENT LISTENERS ====================
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            if (validateStep1()) {
+                // Auto-fill full name from first and last name
+                const firstName = document.getElementById('firstName').value.trim();
+                const lastName = document.getElementById('lastName').value.trim();
+                document.getElementById('fullName').value = `${firstName} ${lastName}`.trim();
+                
+                showStep(2);
+            } else {
+                showModernAlert('Please fix all errors before proceeding.', 'warning', 'Validation Required');
+            }
+        });
+
+        document.getElementById('backBtn').addEventListener('click', () => {
+            showStep(1);
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to cancel registration? All entered data will be lost.')) {
+                window.location.href = 'signin.html';
+            }
+        });
+
+        // Real-time username validation
+        document.getElementById('username').addEventListener('blur', async function() {
+            const username = this.value.trim();
+            if (username.length >= 3) {
+                try {
+                    const response = await fetch(`/api/check-username?username=${username}`);
+                    const result = await response.json();
+                    
+                    if (!result.available) {
+                        showError('usernameError', 'Username already taken');
+                    } else {
+                        hideError('usernameError');
+                    }
+                } catch (error) {
+                    console.error('Error checking username:', error);
+                }
+            }
+        });
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('🚀 Signup page initialized');
+            
+            // Load companies
+            await loadCompanies();
+            
+            // Show welcome message
+            setTimeout(() => {
+                console.log('✅ Signup page ready');
+            }, 1000);
+        });
+
+        // Handle logo image error
+        document.querySelector('.logo-image').addEventListener('error', function() {
+            this.style.display = 'none';
+            document.querySelector('.logo-text').style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
